@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xưởng Chữ Diệu Kỳ — Tin học 4 (Bài 10)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Baloo 2"', 'cursive'],
+            body: ['"Be Vietnam Pro"', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FFFDF7',
+            cream: '#FEF9E7',
+            ink: '#1E293B',
+            skyplay: '#0284C7',
+            skylight: '#E0F2FE',
+            coral: '#F97316',
+            corallight: '#FFEDD5',
+            mint: '#10B981',
+            mintlight: '#D1FAE5',
+            berry: '#E11D48',
+            sun: '#FACC15',
+            sunlight: '#FEF9C3',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-paper: #FFFDF7;
+      --ink: #1E293B;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(#E2E8F0 1.2px, transparent 1.2px),
+        linear-gradient(to bottom, rgba(254, 249, 231, 0.45), rgba(255, 253, 247, 0.9));
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Phong cách Sticker / Sổ tay lớp 4 (Soft Neo-Brutalism) */
+    .notebook-card {
+      background: #FFFFFF;
+      border: 3px solid #1E293B;
+      border-radius: 22px;
+      box-shadow: 5px 5px 0px #1E293B;
+    }
+    .notebook-card-soft {
+      background: #FEF9E7;
+      border: 2.5px dashed #F59E0B;
+      border-radius: 18px;
+    }
+    .btn-sticker {
+      border: 3px solid #1E293B;
+      border-radius: 16px;
+      box-shadow: 0px 4px 0px #1E293B;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-sticker:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0px 6px 0px #1E293B;
+    }
+    .btn-sticker:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0px 1px 0px #1E293B;
+    }
+    .btn-sticker:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: 0px 2px 0px #64748B;
+      border-color: #64748B;
+    }
+
+    .badge-pill {
+      border: 2.5px solid #1E293B;
+      box-shadow: 2px 2px 0px #1E293B;
+      border-radius: 999px;
+    }
+
+    /* Con trỏ soạn thảo nhấp nháy */
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .word-caret {
+      display: inline-block;
+      width: 3px;
+      height: 1.35em;
+      background-color: #0284C7;
+      vertical-align: middle;
+      margin: 0 1px;
+      animation: blink-cursor 0.9s infinite;
+      border-radius: 2px;
+    }
+
+    /* Hiệu ứng rung nhẹ khi cần thử lại */
+    @keyframes gentle-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake {
+      animation: gentle-shake 0.45s ease;
+    }
+
+    /* Hiệu ứng bật nhẹ khi mở chặng */
+    @keyframes pop-in {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Khung chọn đáp án */
+    .option-card {
+      border: 2.5px solid #CBD5E1;
+      border-radius: 16px;
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .option-card:hover {
+      border-color: #0284C7;
+      background: #F0F9FF;
+      transform: translateY(-1px);
+    }
+    .option-card.selected {
+      border-color: #0284C7;
+      background: #E0F2FE;
+      box-shadow: 0 3px 0 #0284C7;
+    }
+    .option-card.correct {
+      border-color: #10B981;
+      background: #D1FAE5;
+      box-shadow: 0 3px 0 #10B981;
+    }
+    .option-card.wrong {
+      border-color: #E11D48;
+      background: #FFE4E6;
+      box-shadow: 0 3px 0 #E11D48;
+    }
+
+    /* Cửa sổ Word giả lập */
+    .word-window {
+      border: 3px solid #1E293B;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #F1F5F9;
+      box-shadow: 0 6px 0 #1E293B;
+    }
+    .word-titlebar {
+      background: #2B579A;
+      color: white;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .word-ribbon {
+      background: #FFFFFF;
+      border-bottom: 2px solid #CBD5E1;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .word-page {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      border-radius: 4px;
+      min-height: 150px;
+      padding: 18px 22px;
+      margin: 14px auto;
+      max-width: 680px;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* In chứng nhận đẹp */
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-print-area, #certificate-print-area * { visibility: visible; }
+      #certificate-print-area {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        box-shadow: none !important;
+        border: 4px solid #1E293B !important;
+        background: #FFFDF7 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- THANH TIÊU ĐỀ & TIẾN ĐỘ TRÊN CÙNG -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-ink shadow-sm no-print">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Logo -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-skyplay border-[3px] border-ink flex items-center justify-center shadow-[2px_2px_0px_#1E293B] text-white font-display font-extrabold text-xl">
+            W
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl leading-none text-ink tracking-tight">
+              Xưởng Chữ Diệu Kỳ
+            </h1>
+            <p class="text-xs font-semibold text-slate-600">Tin học 4 • Bài 10: Soạn thảo &amp; Định dạng văn bản</p>
+          </div>
+        </div>
+
+        <!-- Nút điều khiển nhanh -->
+        <div class="flex items-center gap-2">
+          <button id="btn-teacher-guide" type="button" class="btn-sticker bg-sunlight text-ink px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>📘</span>
+            <span class="hidden sm:inline">Hướng dẫn của Thầy/Cô</span>
+            <span class="sm:hidden">Gợi ý</span>
+          </button>
+          <button id="btn-sound-toggle" type="button" class="btn-sticker bg-white text-ink px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5" title="Bật/Tắt âm thanh">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label" class="hidden sm:inline">Âm thanh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh tiến độ 5 chặng (Mastery Gate) -->
+      <nav aria-label="Tiến độ 5 chặng" class="mt-3">
+        <div id="stage-stepper" class="grid grid-cols-5 gap-1.5 sm:gap-2.5"></div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-5 sm:pt-7">
+    <!-- Thông báo phản hồi chung (Toast / Banner không dùng alert) -->
+    <div id="feedback-banner" class="hidden mb-5 notebook-card p-4 sm:p-5 pop-in" role="status" aria-live="polite"></div>
+
+    <!-- Container chứa giao diện từng chặng -->
+    <section id="stage-container" class="pop-in"></section>
+  </main>
+
+  <!-- MODAL HƯỚNG DẪN CHI TIẾT CỦA THẦY/CÔ -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="notebook-card max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 bg-paper pop-in">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-dashed border-amber-300 pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">🧑‍🏫</span>
+          <div>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-ink">Hướng dẫn chi tiết của Thầy/Cô</h2>
+            <p id="guide-modal-subtitle" class="text-sm font-semibold text-skyplay">Đọc kỹ mẹo nhỏ để đạt 100% nhé!</p>
+          </div>
+        </div>
+        <button id="btn-close-guide" type="button" class="btn-sticker bg-rose-100 text-berry w-9 h-9 flex items-center justify-center text-lg">✕</button>
+      </div>
+      <div id="guide-modal-body" class="space-y-3 text-sm sm:text-base leading-relaxed text-slate-700"></div>
+      <div class="mt-5 flex justify-end">
+        <button id="btn-close-guide-bottom" type="button" class="btn-sticker bg-mint text-white px-5 py-2 text-sm sm:text-base">
+          Em hiểu rồi, quay lại làm bài! ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. ÂM THANH PHẢN HỒI NHẸ NHÀNG (WEB AUDIO API)
+    // =========================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          // Tiếng "tách" vui tai
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(860, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.075);
+        } else if (type === 'boop') {
+          // Tiếng "boop" nhẹ nhàng, không gắt khi cần thử lại
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.21);
+        } else if (type === 'win') {
+          // Chuông chiến thắng vui tươi
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const start = now + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.14, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(start); osc.stop(start + 0.36);
+          });
+        } else if (type === 'key') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.035);
+        }
+      } catch (e) {
+        // Bỏ qua lỗi audio nếu trình duyệt chặn
+      }
+    }
+
+    // =========================================================
+    // 2. HIỆU ỨNG PHÁO GIẤY CONFETTI
+    // =========================================================
+    function launchConfetti(durationMs = 2600) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#0284C7', '#F97316', '#10B981', '#FACC15', '#E11D48', '#8B5CF6'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.2,
+      }));
+
+      const endTime = Date.now() + durationMs;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (Date.now() < endTime) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================
+    // 3. DỮ LIỆU & TRẠNG THÁI ỨNG DỤNG (MASTERY GATE 100%)
+    // =========================================================
+    const STAGES = [
+      { id: 1, short: 'Khởi động', title: 'Nhận diện Phần mềm Word', icon: '🔍' },
+      { id: 2, short: 'Xóa chữ', title: 'Bí kíp Phím Delete & Backspace', icon: '⌫' },
+      { id: 3, short: 'Soạn thảo', title: 'Thực hành Gõ Tiếng Việt', icon: '⌨️' },
+      { id: 4, short: 'Lưu tệp', title: 'Lưu tệp & Đóng phần mềm', icon: '💾' },
+      { id: 5, short: 'Huy hiệu', title: 'Vận dụng & Trao Huy hiệu', icon: '🏆' },
+    ];
+
+    const TEACHER_GUIDES = {
+      1: {
+        subtitle: 'Chặng 1: Làm quen với Microsoft Word',
+        html: `
+          <div class="p-3 bg-skylight rounded-xl border-2 border-skyplay">
+            <p class="font-bold text-skyplay">1. Biểu tượng Microsoft Word:</p>
+            <p>Là biểu tượng hình quyển vở/trang giấy màu <b>xanh dương</b> có chữ <b>W</b> màu trắng nổi bật. Em nháy đúp chuột vào biểu tượng này để mở phần mềm.</p>
+          </div>
+          <div class="p-3 bg-sunlight rounded-xl border-2 border-amber-400">
+            <p class="font-bold text-amber-800">2. Các thành phần chính trên màn hình Word:</p>
+            <ul class="list-disc pl-5 space-y-1 mt-1">
+              <li><b>Dải lệnh (Ribbon):</b> Nằm phía trên, chứa các nút lệnh như cỡ chữ, màu chữ, lưu tệp...</li>
+              <li><b>Con trỏ soạn thảo:</b> Vạch đứng nhấp nháy — nơi ký tự sẽ xuất hiện khi em gõ phím.</li>
+              <li><b>Vùng soạn thảo:</b> Trang giấy trắng ở giữa để em gõ và trình bày văn bản.</li>
+            </ul>
+          </div>
+          <div class="p-3 bg-mintlight rounded-xl border-2 border-mint">
+            <p class="font-bold text-emerald-800">3. Mẹo làm đúng 100%:</p>
+            <p>Phần mềm soạn thảo văn bản giúp em <b>gõ, chỉnh sửa, trình bày và lưu văn bản</b> (không dùng để khám phá thế giới tự nhiên nhé!).</p>
+          </div>
+        `,
+      },
+      2: {
+        subtitle: 'Chặng 2: Bí kíp dùng phím Delete & Backspace',
+        html: `
+          <div class="p-3 bg-corallight rounded-xl border-2 border-coral">
+            <p class="font-bold text-orange-800">Mẹo nhớ siêu dễ (nhìn vào con trỏ |):</p>
+            <ul class="list-disc pl-5 space-y-1 mt-1">
+              <li><b>Phím Backspace (←):</b> Xóa ký tự ở <b>bên TRÁI</b> con trỏ soạn thảo (giống mũi tên chỉ sang trái).</li>
+              <li><b>Phím Delete:</b> Xóa ký tự ở <b>bên PHẢI</b> con trỏ soạn thảo.</li>
+            </ul>
+          </div>
+          <div class="p-3 bg-skylight rounded-xl border-2 border-skyplay">
+            <p class="font-bold text-skyplay">Cách xóa nhanh cả một từ / đoạn văn:</p>
+            <p>Bước 1: <b>Chọn (bôi đen)</b> phần văn bản muốn xóa (ví dụ chữ <i>"đẹp"</i> trong câu <i>"Cảnh đẹp quê em"</i>).<br/>
+            Bước 2: Nhấn phím <b>Delete</b> HOẶC phím <b>Backspace</b> đều xóa được phần đã chọn!</p>
+          </div>
+        `,
+      },
+      3: {
+        subtitle: 'Chặng 3: Thực hành Soạn thảo Tiếng Việt',
+        html: `
+          <div class="p-3 bg-mintlight rounded-xl border-2 border-mint">
+            <p class="font-bold text-emerald-800">Các bước thực hành:</p>
+            <ol class="list-decimal pl-5 space-y-1 mt-1">
+              <li>Nháy chuột vào <b>Vùng soạn thảo</b> (trang giấy trắng) để thấy con trỏ nhấp nháy.</li>
+              <li>Gõ chính xác câu mẫu tiếng Việt có dấu (giống chữ in hoa, dấu câu, khoảng trắng).</li>
+              <li>Nếu máy em chưa bật bộ gõ tiếng Việt (Unikey/EVKey), em có thể bấm nút <b>"Chèn từng chữ gợi ý"</b> hoặc copy để kiểm tra cách gõ. Khuyến khích em tự gõ bằng bàn phím nhé!</li>
+            </ol>
+          </div>
+        `,
+      },
+      4: {
+        subtitle: 'Chặng 4: Lưu tệp & Đóng phần mềm',
+        html: `
+          <div class="p-3 bg-skylight rounded-xl border-2 border-skyplay">
+            <p class="font-bold text-skyplay">Các bước lưu tệp đúng chuẩn:</p>
+            <ol class="list-decimal pl-5 space-y-1 mt-1">
+              <li>Chọn bảng chọn <b>File</b> trên góc trái → Chọn lệnh <b>Save</b> (hoặc <b>Save As</b>).</li>
+              <li>Trong cửa sổ Save As, chọn đúng <b>thư mục của lớp/tên em</b>.</li>
+              <li>Gõ tên tệp ngắn gọn, dễ nhớ (ví dụ: <b>Canhlam</b> hoặc <b>Bai1</b>) → Bấm nút <b>Save</b>.</li>
+              <li>Sau khi lưu xong, bấm nút <b>X</b> ở <b>góc trên bên phải</b> cửa sổ Word để đóng phần mềm.</li>
+            </ol>
+          </div>
+        `,
+      },
+      5: {
+        subtitle: 'Chặng 5: Thử thách Tổng hợp & Nhận Huy hiệu',
+        html: `
+          <div class="p-3 bg-sunlight rounded-xl border-2 border-amber-400">
+            <p class="font-bold text-amber-800">Để nhận Huy hiệu Xuất sắc 100%:</p>
+            <ul class="list-disc pl-5 space-y-1 mt-1">
+              <li>Trả lời đúng 3 câu hỏi tình huống tổng hợp.</li>
+              <li>Tự viết một đoạn văn ngắn (tối thiểu 20 ký tự) miêu tả người, loài cây hoặc con vật em yêu thích và đặt tên tệp lưu trữ phù hợp.</li>
+              <li>Nhập tên em để in hoặc lưu <b>Giấy chứng nhận Xưởng Chữ Diệu Kỳ</b>!</li>
+            </ul>
+          </div>
+        `,
+      },
+    };
+
+    const state = {
+      currentStage: 1,
+      unlockedStage: 1, // Chỉ mở khi chặng trước đạt 100%
+      completedStages: { 1: false, 2: false, 3: false, 4: false, 5: false },
+
+      // Chặng 1 state
+      s1: {
+        iconChoice: null, // 'B' đúng
+        labelRibbon: '', // 'Dải lệnh'
+        labelCursor: '', // 'Con trỏ soạn thảo'
+        labelArea: '', // 'Vùng soạn thảo'
+        multiFunc: [], // ['A', 'B', 'C'] đúng
+        checked: false,
+        errors: {},
+      },
+
+      // Chặng 2 state
+      s2: {
+        simText: 'Cảnh đẹp quê em',
+        simCursor: 8, // giữa "đẹp" và " quê" -> "Cảnh đẹp| quê em"
+        simUsedDelete: false,
+        simUsedBackspace: false,
+        q1: null, // Xóa chữ 'p' bên trái con trỏ -> Backspace
+        q2: null, // Xóa chữ 'e' bên phải con trỏ -> Delete
+        q3: null, // Xóa phần văn bản được chọn -> bôi đen rồi Delete hoặc Backspace
+        q4: null, // Phát biểu KHÔNG đúng -> A (nhấn nút X)
+        checked: false,
+        errors: {},
+      },
+
+      // Chặng 3 state
+      s3: {
+        selectedSample: 'poem', // 'poem' hoặc 'prose'
+        typedText: '',
+        checked: false,
+        errors: {},
+      },
+
+      // Chặng 4 state
+      s4: {
+        clickedFile: false,
+        clickedSave: false,
+        selectedFolder: '', // 'Thu mục Lớp 4A'
+        fileName: '',
+        savedDone: false,
+        closedWindow: false,
+        checked: false,
+        errors: {},
+      },
+
+      // Chặng 5 state
+      s5: {
+        q1: null, // Nên chọn phần mềm nào làm bài văn -> Word
+        q2: null, // Lỡ gõ thừa chữ "ă" ngay bên trái con trỏ -> Backspace
+        q3: null, // Muốn thoát khỏi Word sau khi đã lưu -> Nút X góc trên phải
+        creativeText: '',
+        creativeFileName: '',
+        studentName: '',
+        checked: false,
+        errors: {},
+        certificateReady: false,
+      },
+    };
+
+    const S3_SAMPLES = {
+      poem: {
+        label: 'Khổ thơ (Bài 1): Trăng ơi... từ đâu đến?',
+        text: 'Trăng ơi... từ đâu đến?\nHay từ cánh rừng xa\nTrăng hồng như quả chín\nLửng lơ lên trước nhà.',
+        hint: 'Gợi ý: Nhấn Enter để xuống dòng sau mỗi câu thơ nhé!',
+      },
+      prose: {
+        label: 'Đoạn văn ngắn: Cây gạo đầu làng',
+        text: 'Từ xa nhìn lại, cây gạo sừng sững như một tháp đèn khổng lồ.',
+        hint: 'Gợi ý: Chú ý chữ "Từ" viết hoa đầu câu và dấu chấm ở cuối câu.',
+      },
+    };
+
+    // =========================================================
+    // 4. TIỆN ÍCH HIỂN THỊ & KIỂM TRA
+    // =========================================================
+    function showFeedback(kind, title, message, tips = []) {
+      const banner = document.getElementById('feedback-banner');
+      if (!banner) return;
+      banner.classList.remove('hidden', 'bg-mintlight', 'bg-corallight', 'bg-skylight', 'shake');
+
+      let bg = 'bg-skylight';
+      let icon = '💡';
+      if (kind === 'success') {
+        bg = 'bg-mintlight';
+        icon = '🎉';
+      } else if (kind === 'retry') {
+        bg = 'bg-corallight';
+        icon = '💪';
+        banner.classList.add('shake');
+      }
+
+      const tipHtml = tips.length
+        ? `<ul class="list-disc pl-5 mt-2 space-y-1 text-sm font-medium text-slate-800">${tips.map(t => `<li>${t}</li>`).join('')}</ul>`
+        : '';
+
+      banner.classList.add(bg);
+      banner.innerHTML = `
+        <div class="flex items-start gap-3">
+          <span class="text-3xl leading-none">${icon}</span>
+          <div class="flex-1">
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink">${title}</h3>
+            <p class="text-sm sm:text-base font-medium text-slate-700 mt-0.5">${message}</p>
+            ${tipHtml}
+          </div>
+          <button type="button" onclick="hideFeedback()" class="text-slate-600 hover:text-ink font-bold text-lg px-1" aria-label="Đóng thông báo">✕</button>
+        </div>
+      `;
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideFeedback() {
+      const banner = document.getElementById('feedback-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function renderStepper() {
+      const stepper = document.getElementById('stage-stepper');
+      stepper.innerHTML = STAGES.map(st => {
+        const isCurrent = state.currentStage === st.id;
+        const isCompleted = state.completedStages[st.id];
+        const isUnlocked = st.id <= state.unlockedStage;
+
+        let classes = 'bg-slate-100 border-slate-300 text-slate-400 cursor-not-allowed';
+        if (isCurrent) {
+          classes = 'bg-skyplay border-ink text-white shadow-[0_3px_0_#1E293B] -translate-y-0.5';
+        } else if (isCompleted) {
+          classes = 'bg-mintlight border-ink text-emerald-900 shadow-[0_2px_0_#1E293B] hover:bg-emerald-200 cursor-pointer';
+        } else if (isUnlocked) {
+          classes = 'bg-white border-ink text-ink shadow-[0_2px_0_#1E293B] hover:bg-skylight cursor-pointer';
+        }
+
+        const statusBadge = isCompleted ? '✅' : isUnlocked ? st.icon : '🔒';
+        return `
+          <button type="button"
+            onclick="goToStage(${st.id})"
+            ${!isUnlocked ? 'disabled' : ''}
+            class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 py-2 rounded-xl border-[2.5px] font-bold text-[11px] sm:text-xs transition-all ${classes}">
+            <span class="text-sm sm:text-base leading-none">${statusBadge}</span>
+            <span class="truncate max-w-full">${st.id}. ${st.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToStage(id) {
+      if (id > state.unlockedStage) {
+        playSound('boop');
+        showFeedback(
+          'retry',
+          'Chặng này đang khóa nhé!',
+          `Em cần đạt đúng 100% ở Chặng ${state.unlockedStage} để mở khóa Chặng ${id}.`
+        );
+        return;
+      }
+      playSound('click');
+      state.currentStage = id;
+      hideFeedback();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openGuideModal() {
+      const guide = TEACHER_GUIDES[state.currentStage] || TEACHER_GUIDES[1];
+      document.getElementById('guide-modal-subtitle').textContent = guide.subtitle;
+      document.getElementById('guide-modal-body').innerHTML = guide.html;
+      document.getElementById('guide-modal').classList.remove('hidden');
+      playSound('click');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+      playSound('click');
+    }
+
+    // Chuẩn hóa khoảng trắng để chấm bài gõ văn bản công bằng hơn
+    function normalizeText(str) {
+      return str
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(line => line.trim().replace(/\s+/g, ' '))
+        .filter(Boolean)
+        .join('\n');
+    }
+
+    // =========================================================
+    // 5. RENDER TỪNG CHẶNG
+    // =========================================================
+
+    function renderStage1() {
+      const s = state.s1;
+      const allDone =
+        s.iconChoice !== null &&
+        s.labelRibbon !== '' &&
+        s.labelCursor !== '' &&
+        s.labelArea !== '' &&
+        s.multiFunc.length > 0;
+
+      const icons = [
+        {
+          id: 'A',
+          name: 'PowerPoint',
+          svg: `<div class="w-14 h-14 rounded-2xl bg-orange-500 border-2 border-ink flex items-center justify-center text-white font-display font-extrabold text-3xl shadow-sm">P</div>`,
+        },
+        {
+          id: 'B',
+          name: 'Microsoft Word',
+          svg: `<div class="w-14 h-14 rounded-2xl bg-[#2B579A] border-2 border-ink flex items-center justify-center text-white font-display font-extrabold text-3xl shadow-sm">W</div>`,
+        },
+        {
+          id: 'C',
+          name: 'Chrome',
+          svg: `<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400 via-emerald-400 to-rose-500 border-2 border-ink flex items-center justify-center shadow-sm"><div class="w-6 h-6 rounded-full bg-sky-500 border-2 border-white"></div></div>`,
+        },
+        {
+          id: 'D',
+          name: 'Trình xem ảnh',
+          svg: `<div class="w-14 h-14 rounded-2xl bg-sky-200 border-2 border-ink flex items-center justify-center text-3xl shadow-sm">🖼️</div>`,
+        },
+      ];
+
+      const funcOptions = [
+        { id: 'A', text: 'Gõ và chỉnh sửa văn bản.' },
+        { id: 'B', text: 'Trình bày văn bản.' },
+        { id: 'C', text: 'Lưu văn bản.' },
+        { id: 'D', text: 'Khám phá thế giới tự nhiên.' },
+      ];
+
+      return `
+        <div class="space-y-6">
+          <!-- Thẻ tiêu đề & Lý thuyết ngắn -->
+          <div class="notebook-card p-5 sm:p-6 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="badge-pill bg-skylight text-skyplay px-3 py-1 text-xs font-extrabold">CHẶNG 1 / 5</span>
+              <span class="text-xs font-bold text-slate-500">🎯 Mục tiêu: Đúng 100% để mở khóa Chặng 2</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">🔍 Khởi động &amp; Nhận diện Phần mềm Word</h2>
+            <div class="notebook-card-soft p-4 mt-4 text-sm sm:text-base leading-relaxed">
+              <p class="font-bold text-amber-800 mb-1">📌 Kiến thức cần nhớ (SGK Tin học 4):</p>
+              <p>Khi cần trình bày nhiều thông tin hơn (làm bài văn, viết thư...), em dùng <b>phần mềm soạn thảo văn bản Microsoft Word</b>. Các phần mềm soạn thảo đều có điểm chung là giúp em <b>gõ, chỉnh sửa, trình bày và lưu văn bản</b>.</p>
+            </div>
+          </div>
+
+          <!-- Bài tập 1: Chọn biểu tượng -->
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.icon ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-xl text-ink mb-1">Bài 1.1: Biểu tượng nào là phần mềm soạn thảo văn bản Microsoft Word?</h3>
+            <p class="text-sm text-slate-600 mb-4">Em hãy nháy chọn 1 biểu tượng đúng nhất nhé.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${icons.map(ic => {
+                const isSel = s.iconChoice === ic.id;
+                const cls = s.checked
+                  ? (ic.id === 'B' && isSel ? 'correct' : (isSel ? 'wrong' : ''))
+                  : (isSel ? 'selected' : '');
+                return `
+                  <button type="button" onclick="s1PickIcon('${ic.id}')" class="option-card p-4 flex flex-col items-center gap-2 ${cls}">
+                    <span class="badge-pill bg-white px-2.5 py-0.5 text-xs font-extrabold">${ic.id}</span>
+                    ${ic.svg}
+                    <span class="text-xs font-bold text-slate-700">${ic.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Bài tập 2: Nhận diện vùng làm việc Word -->
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.parts ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-xl text-ink mb-1">Bài 1.2: Nhận diện các thành phần trên màn hình Word</h3>
+            <p class="text-sm text-slate-600 mb-4">Quan sát hình minh họa cửa sổ Word bên dưới và chọn đúng tên cho từng vị trí <b>(1)</b>, <b>(2)</b>, <b>(3)</b>.</p>
+
+            <!-- Hình minh họa cửa sổ Word trực quan -->
+            <div class="word-window mb-5">
+              <div class="word-titlebar">
+                <span>W &nbsp; TaiLieu.docx - Microsoft Word</span>
+                <span class="flex gap-1.5"><span class="w-4 h-4 rounded bg-white/25 inline-block"></span><span class="w-4 h-4 rounded bg-rose-500 inline-flex items-center justify-center text-[10px]">✕</span></span>
+              </div>
+              <div class="word-ribbon justify-between bg-skylight/70 border-2 border-dashed border-skyplay">
+                <div class="flex gap-2 items-center text-xs font-bold text-slate-700">
+                  <span class="px-2 py-1 bg-white rounded border">File</span>
+                  <span class="px-2 py-1 bg-white rounded border">Home</span>
+                  <span class="px-2 py-1 bg-white rounded border font-extrabold">B</span>
+                  <span class="px-2 py-1 bg-white rounded border italic">I</span>
+                  <span class="px-2 py-1 bg-white rounded border underline">U</span>
+                  <span class="px-2 py-1 bg-white rounded border">A ▾</span>
+                </div>
+                <span class="badge-pill bg-coral text-white px-2.5 py-0.5 text-xs font-extrabold">Vị trí (1)</span>
+              </div>
+              <div class="p-4 bg-slate-100">
+                <div class="word-page relative min-h-[120px]">
+                  <span class="badge-pill bg-mint text-white px-2.5 py-0.5 text-xs font-extrabold absolute top-2 right-2">Vị trí (3)</span>
+                  <p class="text-lg font-medium text-slate-800 pt-2">
+                    Xin chào lớp 4<span class="word-caret"></span>
+                    <span class="ml-2 badge-pill bg-sun text-ink px-2 py-0.5 text-xs font-extrabold">← Vị trí (2)</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              ${[
+                { key: 'labelRibbon', num: '(1)', color: 'bg-coral', desc: 'Thanh chứa các nút lệnh ở trên' },
+                { key: 'labelCursor', num: '(2)', color: 'bg-sun', desc: 'Vạch đứng nhấp nháy' },
+                { key: 'labelArea', num: '(3)', color: 'bg-mint', desc: 'Trang giấy trắng để gõ chữ' },
+              ].map(item => `
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-slate-50">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="badge-pill ${item.color} ${item.color === 'bg-sun' ? 'text-ink' : 'text-white'} px-2 py-0.5 text-xs font-extrabold">${item.num}</span>
+                    <span class="text-xs font-semibold text-slate-600">${item.desc}</span>
+                  </div>
+                  <select onchange="s1SetLabel('${item.key}', this.value)" class="w-full p-2.5 rounded-xl border-2 border-ink bg-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-skyplay">
+                    <option value="">-- Chọn tên --</option>
+                    <option value="Dải lệnh" ${s[item.key] === 'Dải lệnh' ? 'selected' : ''}>Dải lệnh</option>
+                    <option value="Con trỏ soạn thảo" ${s[item.key] === 'Con trỏ soạn thảo' ? 'selected' : ''}>Con trỏ soạn thảo</option>
+                    <option value="Vùng soạn thảo" ${s[item.key] === 'Vùng soạn thảo' ? 'selected' : ''}>Vùng soạn thảo</option>
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Bài tập 3: Chọn nhiều đáp án đúng -->
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.func ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-xl text-ink mb-1">Bài 1.3: Chọn NHỮNG câu đúng: Trong phần mềm soạn thảo văn bản, em có thể:</h3>
+            <p class="text-sm text-slate-600 mb-4">(Có thể chọn nhiều đáp án đúng!)</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              ${funcOptions.map(opt => {
+                const isSel = s.multiFunc.includes(opt.id);
+                return `
+                  <button type="button" onclick="s1ToggleFunc('${opt.id}')" class="option-card p-3.5 text-left flex items-center gap-3 ${isSel ? 'selected' : ''}">
+                    <span class="w-6 h-6 rounded-lg border-2 border-ink flex items-center justify-center font-extrabold text-xs ${isSel ? 'bg-skyplay text-white' : 'bg-white'}">
+                      ${isSel ? '✓' : opt.id}
+                    </span>
+                    <span class="font-semibold text-sm sm:text-base">${opt.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Nút Kiểm tra Mastery Gate -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <p class="text-sm font-semibold text-slate-600">
+              ${allDone ? '✨ Em đã làm xong hết rồi! Bấm kiểm tra nhé!' : '⏳ Hãy hoàn thành cả 3 bài tập trên để mở nút Kiểm tra.'}
+            </p>
+            <button type="button" onclick="checkStage1()" ${!allDone ? 'disabled' : ''} class="btn-sticker bg-coral text-white px-7 py-3 text-base sm:text-lg w-full sm:w-auto">
+              Kiểm tra kết quả Chặng 1 ✅
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function s1PickIcon(id) {
+      playSound('click');
+      state.s1.iconChoice = id;
+      state.s1.checked = false;
+      state.s1.errors = {};
+      renderApp();
+    }
+    function s1SetLabel(key, val) {
+      playSound('click');
+      state.s1[key] = val;
+      state.s1.checked = false;
+      state.s1.errors = {};
+      renderApp();
+    }
+    function s1ToggleFunc(id) {
+      playSound('click');
+      const arr = state.s1.multiFunc;
+      const idx = arr.indexOf(id);
+      if (idx === -1) arr.push(id);
+      else arr.splice(idx, 1);
+      state.s1.checked = false;
+      state.s1.errors = {};
+      renderApp();
+    }
+    function checkStage1() {
+      const s = state.s1;
+      s.checked = true;
+      s.errors = {};
+      const tips = [];
+
+      if (s.iconChoice !== 'B') {
+        s.errors.icon = true;
+        tips.push('Bài 1.1: Biểu tượng Microsoft Word là hình vuông màu xanh dương có chữ W màu trắng (Đáp án B).');
+      }
+      if (s.labelRibbon !== 'Dải lệnh' || s.labelCursor !== 'Con trỏ soạn thảo' || s.labelArea !== 'Vùng soạn thảo') {
+        s.errors.parts = true;
+        tips.push('Bài 1.2: Xem lại 3 vị trí nhé: (1) Dải lệnh ở trên, (2) Con trỏ soạn thảo là vạch nhấp nháy, (3) Vùng soạn thảo là trang giấy trắng.');
+      }
+      const sortedFunc = [...s.multiFunc].sort().join(',');
+      if (sortedFunc !== 'A,B,C') {
+        s.errors.func = true;
+        tips.push('Bài 1.3: Em có thể chọn 3 đáp án A, B, C (không chọn D vì "Khám phá thế giới tự nhiên" không phải chức năng soạn thảo).');
+      }
+
+      if (Object.keys(s.errors).length === 0) {
+        state.completedStages[1] = true;
+        state.unlockedStage = Math.max(state.unlockedStage, 2);
+        playSound('win');
+        launchConfetti(2200);
+        showFeedback(
+          'success',
+          'Xuất sắc 100%! Chặng 1 hoàn thành!',
+          'Em đã nhận diện chính xác Microsoft Word và các thành phần màn hình làm việc. Chặng 2 đã được mở khóa!',
+          []
+        );
+        renderApp();
+      } else {
+        playSound('boop');
+        showFeedback('retry', 'Gần đúng hết rồi, em sửa lại nhé!', 'Đừng lo, hãy đọc gợi ý nhỏ bên dưới rồi thử lại đến khi đúng 100%:', tips);
+        renderApp();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // CHẶNG 2: BÍ KÍP DELETE & BACKSPACE
+    // ---------------------------------------------------------
+    function renderStage2() {
+      const s = state.s2;
+      const leftText = s.simText.slice(0, s.simCursor);
+      const rightText = s.simText.slice(s.simCursor);
+      const allDone =
+        s.simUsedDelete && s.simUsedBackspace && s.q1 !== null && s.q2 !== null && s.q3 !== null && s.q4 !== null;
+
+      return `
+        <div class="space-y-6">
+          <div class="notebook-card p-5 sm:p-6 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="badge-pill bg-corallight text-coral px-3 py-1 text-xs font-extrabold">CHẶNG 2 / 5</span>
+              <span class="text-xs font-bold text-slate-500">🎯 Mục tiêu: Đúng 100% để mở khóa Chặng 3</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">⌫ Bí kíp Phím Delete &amp; Backspace</h2>
+            <div class="grid sm:grid-cols-2 gap-3 mt-4">
+              <div class="p-3.5 rounded-2xl bg-skylight border-2 border-skyplay">
+                <p class="font-extrabold text-skyplay text-base">← Phím Backspace</p>
+                <p class="text-sm text-slate-700 mt-1">Xóa ký tự ở bên <b>TRÁI</b> con trỏ soạn thảo.</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-corallight border-2 border-coral">
+                <p class="font-extrabold text-coral text-base">Delete →</p>
+                <p class="text-sm text-slate-700 mt-1">Xóa ký tự ở bên <b>PHẢI</b> con trỏ soạn thảo.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TRÌNH MÔ PHỎNG TƯƠNG TÁC -->
+          <div class="notebook-card p-5 sm:p-6 bg-cream">
+            <h3 class="font-display font-extrabold text-xl text-ink mb-1">Bài 2.1 (Thực hành thử): Tự tay bấm phím Delete &amp; Backspace!</h3>
+            <p class="text-sm text-slate-700 mb-3">Hãy bấm thử <b>cả 2 nút</b> bên dưới để xem ký tự bên trái và bên phải con trỏ biến mất như thế nào nhé!</p>
+
+            <div class="bg-white border-[3px] border-ink rounded-2xl p-6 text-center shadow-inner">
+              <div class="text-2xl sm:text-4xl font-display font-bold tracking-wide text-ink break-words">
+                <span>${escapeHtml(leftText)}</span><span class="word-caret" style="height:1.15em;"></span><span class="text-skyplay">${escapeHtml(rightText)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+              <button type="button" onclick="s2SimPress('backspace')" class="btn-sticker bg-skyplay text-white px-5 py-2.5 text-sm sm:text-base flex items-center gap-2">
+                <span>← Backspace (Xóa trái)</span>
+                ${s.simUsedBackspace ? '<span class="badge-pill bg-mint text-white px-1.5 text-[10px]">✓</span>' : ''}
+              </button>
+              <button type="button" onclick="s2SimPress('delete')" class="btn-sticker bg-coral text-white px-5 py-2.5 text-sm sm:text-base flex items-center gap-2">
+                <span>Delete (Xóa phải) →</span>
+                ${s.simUsedDelete ? '<span class="badge-pill bg-mint text-white px-1.5 text-[10px]">✓</span>' : ''}
+              </button>
+              <button type="button" onclick="s2SimReset()" class="btn-sticker bg-white text-ink px-4 py-2.5 text-sm">
+                ↺ Khôi phục câu mẫu
+              </button>
+            </div>
+            <p class="text-center text-xs font-bold mt-3 ${s.simUsedBackspace && s.simUsedDelete ? 'text-mint' : 'text-slate-500'}">
+              ${s.simUsedBackspace && s.simUsedDelete ? '✅ Tuyệt vời! Em đã thực hành cả 2 phím!' : '⏳ Em cần bấm thử cả nút Backspace và nút Delete nhé.'}
+            </p>
+          </div>
+
+          <!-- CÁC CÂU HỎI TÌNH HUỐNG -->
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.q1 ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink mb-2">Bài 2.2: Trong câu <span class="bg-sunlight px-2 rounded">"Cảnh đẹpp<span class='word-caret' style='height:1em;'></span> quê em"</span>, để xóa chữ <b>p</b> thừa ngay bên <b>TRÁI</b> con trỏ, em nhấn phím nào?</h3>
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              ${['Backspace', 'Delete'].map(opt => `
+                <button type="button" onclick="s2Pick('q1', '${opt}')" class="option-card p-3 font-bold text-base ${s.q1 === opt ? 'selected' : ''}">${opt}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.q2 ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink mb-2">Bài 2.3: Trong câu <span class="bg-sunlight px-2 rounded">"Cảnh đẹp <span class='word-caret' style='height:1em;'></span>qquê em"</span>, để xóa chữ <b>q</b> thừa ngay bên <b>PHẢI</b> con trỏ, em nhấn phím nào?</h3>
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              ${['Backspace', 'Delete'].map(opt => `
+                <button type="button" onclick="s2Pick('q2', '${opt}')" class="option-card p-3 font-bold text-base ${s.q2 === opt ? 'selected' : ''}">${opt}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.q3 ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink mb-2">Bài 2.4: Để xóa nhanh cả từ <span class="bg-slate-300 px-1.5 rounded">"đẹp"</span> đã được chọn (bôi đen) trong câu <i>"Cảnh đẹp quê em"</i>, em làm cách nào?</h3>
+            <div class="grid sm:grid-cols-2 gap-3 mt-3">
+              <button type="button" onclick="s2Pick('q3', 'A')" class="option-card p-3 text-left font-semibold ${s.q3 === 'A' ? 'selected' : ''}">A. Nhấn phím Delete hoặc phím Backspace.</button>
+              <button type="button" onclick="s2Pick('q3', 'B')" class="option-card p-3 text-left font-semibold ${s.q3 === 'B' ? 'selected' : ''}">B. Nhấn nút X góc trên bên phải cửa sổ.</button>
+            </div>
+          </div>
+
+          <div class="notebook-card p-5 sm:p-6 ${s.errors.q4 ? 'border-berry bg-rose-50/40' : ''}">
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink mb-2">Bài 2.5: Phát biểu nào sau đây <b>KHÔNG ĐÚNG</b> về thao tác xóa văn bản?</h3>
+            <div class="space-y-2.5 mt-3">
+              ${[
+                { id: 'A', text: 'Chọn phần văn bản rồi nhấn nút [X] sẽ xóa phần văn bản được chọn.' },
+                { id: 'B', text: 'Nhấn phím Delete sẽ xóa kí tự bên phải con trỏ soạn thảo.' },
+                { id: 'C', text: 'Nhấn phím Backspace sẽ xóa kí tự bên trái con trỏ soạn thảo.' },
+                { id: 'D', text: 'Chọn phần văn bản rồi nhấn phím Delete hoặc Backspace sẽ xóa phần văn bản được chọn.' },
+              ].map(o => `
+                <button type="button" onclick="s2Pick('q4', '${o.id}')" class="option-card w-full p-3 text-left flex items-start gap-2.5 ${s.q4 === o.id ? 'selected' : ''}">
+                  <span class="badge-pill bg-white px-2 text-xs font-extrabold mt-0.5">${o.id}</span>
+                  <span class="font-semibold text-sm sm:text-base">${o.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <p class="text-sm font-semibold text-slate-600">
+              ${allDone ? '✨ Đủ rồi! Bấm kiểm tra kết quả Chặng 2 nhé!' : '⏳ Hãy bấm thử cả 2 phím mô phỏng và trả lời đủ 4 câu hỏi nhé.'}
+            </p>
+            <button type="button" onclick="checkStage2()" ${!allDone ? 'disabled' : ''} class="btn-sticker bg-coral text-white px-7 py-3 text-base sm:text-lg w-full sm:w-auto">
+              Kiểm tra kết quả Chặng 2 ✅
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function s2SimPress(kind) {
+      playSound('key');
+      const s = state.s2;
+      if (kind === 'backspace') {
+        s.simUsedBackspace = true;
+        if (s.simCursor > 0) {
+          s.simText = s.simText.slice(0, s.simCursor - 1) + s.simText.slice(s.simCursor);
+          s.simCursor--;
+        }
+      } else {
+        s.simUsedDelete = true;
+        if (s.simCursor < s.simText.length) {
+          s.simText = s.simText.slice(0, s.simCursor) + s.simText.slice(s.simCursor + 1);
+        }
+      }
+      renderApp();
+    }
+    function s2SimReset() {
+      playSound('click');
+      state.s2.simText = 'Cảnh đẹp quê em';
+      state.s2.simCursor = 8;
+      renderApp();
+    }
+    function s2Pick(key, val) {
+      playSound('click');
+      state.s2[key] = val;
+      state.s2.checked = false;
+      state.s2.errors = {};
+      renderApp();
+    }
+    function checkStage2() {
+      const s = state.s2;
+      s.checked = true;
+      s.errors = {};
+      const tips = [];
+
+      if (s.q1 !== 'Backspace') { s.errors.q1 = true; tips.push('Bài 2.2: Xóa ký tự bên TRÁI con trỏ dùng phím Backspace.'); }
+      if (s.q2 !== 'Delete') { s.errors.q2 = true; tips.push('Bài 2.3: Xóa ký tự bên PHẢI con trỏ dùng phím Delete.'); }
+      if (s.q3 !== 'A') { s.errors.q3 = true; tips.push('Bài 2.4: Để xóa cả từ đã chọn (bôi đen), em nhấn Delete hoặc Backspace (Đáp án A).'); }
+      if (s.q4 !== 'A') { s.errors.q4 = true; tips.push('Bài 2.5: Nút [X] ở góc trên bên phải dùng để ĐÓNG phần mềm, không phải để xóa văn bản (Đáp án A không đúng).'); }
+
+      if (Object.keys(s.errors).length === 0) {
+        state.completedStages[2] = true;
+        state.unlockedStage = Math.max(state.unlockedStage, 3);
+        playSound('win');
+        launchConfetti(2200);
+        showFeedback('success', 'Quá đỉnh 100%! Chặng 2 hoàn thành!', 'Em đã nắm vững bí kíp dùng phím Delete & Backspace. Cùng sang xưởng gõ chữ Chặng 3 nào!');
+        renderApp();
+      } else {
+        playSound('boop');
+        showFeedback('retry', 'Còn chút xíu nữa là đúng 100%!', 'Em xem lại gợi ý bên dưới và sửa câu chưa đúng nhé:', tips);
+        renderApp();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // CHẶNG 3: THỰC HÀNH SOẠN THẢO TIẾNG VIỆT
+    // ---------------------------------------------------------
+    function renderStage3() {
+      const s = state.s3;
+      const sample = S3_SAMPLES[s.selectedSample];
+      const allDone = s.typedText.trim().length > 0;
+
+      return `
+        <div class="space-y-6">
+          <div class="notebook-card p-5 sm:p-6 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="badge-pill bg-mintlight text-emerald-800 px-3 py-1 text-xs font-extrabold">CHẶNG 3 / 5</span>
+              <span class="text-xs font-bold text-slate-500">🎯 Mục tiêu: Gõ đúng chính tả 100%</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">⌨️ Thực hành Soạn thảo Tiếng Việt</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">Chọn 1 bài thực hành từ SGK bên dưới, rồi gõ chính xác vào cửa sổ Microsoft Word mini.</p>
+
+            <div class="flex flex-wrap gap-2.5 mt-4">
+              <button type="button" onclick="s3SelectSample('poem')" class="btn-sticker px-4 py-2 text-xs sm:text-sm ${s.selectedSample === 'poem' ? 'bg-skyplay text-white' : 'bg-white text-ink'}">
+                🌙 Khổ thơ: Trăng ơi... từ đâu đến?
+              </button>
+              <button type="button" onclick="s3SelectSample('prose')" class="btn-sticker px-4 py-2 text-xs sm:text-sm ${s.selectedSample === 'prose' ? 'bg-skyplay text-white' : 'bg-white text-ink'}">
+                🌳 Đoạn văn: Cây gạo đầu làng
+              </button>
+            </div>
+          </div>
+
+          <!-- Văn bản mẫu -->
+          <div class="notebook-card-soft p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="font-bold text-amber-800 text-sm">📄 Văn bản mẫu (${sample.label}):</span>
+              <button type="button" onclick="s3CopyHelper()" class="btn-sticker bg-white text-skyplay px-3 py-1 text-xs">
+                ✨ Gợi ý chèn mẫu (nếu thiếu bộ gõ)
+              </button>
+            </div>
+            <pre class="font-body text-base sm:text-lg font-bold text-ink whitespace-pre-wrap bg-white p-4 rounded-xl border-2 border-amber-300 leading-relaxed">${escapeHtml(sample.text)}</pre>
+            <p class="text-xs font-semibold text-amber-800 mt-2">💡 ${sample.hint}</p>
+          </div>
+
+          <!-- Cửa sổ Microsoft Word Mini -->
+          <div class="word-window">
+            <div class="word-titlebar">
+              <span>W &nbsp; BaiTapSoanThao.docx - Microsoft Word</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded">Vùng soạn thảo</span>
+            </div>
+            <div class="word-ribbon text-xs font-bold text-slate-600">
+              <span class="px-2 py-1 bg-slate-100 rounded border">Times New Roman</span>
+              <span class="px-2 py-1 bg-slate-100 rounded border">14</span>
+              <span class="px-2 py-1 bg-slate-100 rounded border font-extrabold">B</span>
+              <span class="px-2 py-1 bg-slate-100 rounded border italic">I</span>
+              <span class="px-2 py-1 bg-slate-100 rounded border underline">U</span>
+              <span class="ml-auto text-skyplay">Nháy chuột vào trang giấy bên dưới để gõ 👇</span>
+            </div>
+            <div class="p-3 sm:p-5 bg-slate-100">
+              <textarea
+                id="s3-textarea"
+                rows="5"
+                placeholder="Gõ đoạn văn hoặc khổ thơ tiếng Việt có dấu tại đây..."
+                oninput="s3OnInput(this.value)"
+                class="w-full max-w-2xl mx-auto block p-4 sm:p-5 bg-white border-2 border-slate-300 focus:border-skyplay focus:outline-none rounded shadow-inner font-body text-base sm:text-lg leading-relaxed text-ink resize-y"
+              >${escapeHtml(s.typedText)}</textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <p class="text-sm font-semibold text-slate-600">
+              ${allDone ? '✨ Em kiểm tra lại dấu câu và chữ hoa trước khi bấm nhé!' : '⏳ Hãy gõ văn bản vào trang giấy Word mini trước.'}
+            </p>
+            <button type="button" onclick="checkStage3()" ${!allDone ? 'disabled' : ''} class="btn-sticker bg-coral text-white px-7 py-3 text-base sm:text-lg w-full sm:w-auto">
+              Kiểm tra chính tả Chặng 3 ✅
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function s3SelectSample(key) {
+      playSound('click');
+      state.s3.selectedSample = key;
+      state.s3.typedText = '';
+      state.s3.checked = false;
+      renderApp();
+    }
+    function s3OnInput(val) {
+      state.s3.typedText = val;
+      const btn = document.querySelector('#stage-container button[onclick="checkStage3()"]');
+      if (btn) btn.disabled = val.trim().length === 0;
+    }
+    function s3CopyHelper() {
+      playSound('click');
+      state.s3.typedText = S3_SAMPLES[state.s3.selectedSample].text;
+      renderApp();
+    }
+    function checkStage3() {
+      const target = normalizeText(S3_SAMPLES[state.s3.selectedSample].text);
+      const actual = normalizeText(state.s3.typedText);
+
+      if (actual === target) {
+        state.completedStages[3] = true;
+        state.unlockedStage = Math.max(state.unlockedStage, 4);
+        playSound('win');
+        launchConfetti(2200);
+        showFeedback('success', 'Chuẩn không cần chỉnh 100%!', 'Em đã gõ văn bản tiếng Việt hoàn toàn chính xác. Cùng mở khóa Chặng 4: Lưu tệp & Đóng phần mềm nhé!');
+        renderApp();
+      } else {
+        playSound('boop');
+        showFeedback(
+          'retry',
+          'Có vài ký tự chưa khớp với mẫu!',
+          'Em so sánh kỹ từng chữ cái, dấu thanh tiếng Việt, dấu chấm/hỏi và chữ viết hoa đầu câu rồi bấm Kiểm tra lại nhé.',
+          ['Mẹo: Bấm nút "Hướng dẫn của Thầy/Cô" hoặc kiểm tra khoảng trắng giữa các từ.']
+        );
+      }
+    }
+
+    // ---------------------------------------------------------
+    // CHẶNG 4: LƯU TỆP & ĐÓNG PHẦN MỀM
+    // ---------------------------------------------------------
+    function renderStage4() {
+      const s = state.s4;
+      const allDone = s.savedDone && s.closedWindow;
+
+      return `
+        <div class="space-y-6">
+          <div class="notebook-card p-5 sm:p-6 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="badge-pill bg-skylight text-skyplay px-3 py-1 text-xs font-extrabold">CHẶNG 4 / 5</span>
+              <span class="text-xs font-bold text-slate-500">🎯 Mục tiêu: Lưu tệp thành công &amp; Đóng Word</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">💾 Nhiệm vụ Lưu tệp &amp; Đóng phần mềm</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">Hãy thực hiện đúng <b>4 bước</b> trực tiếp trên cửa sổ Word giả lập bên dưới:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 text-xs font-bold">
+              <div class="p-2 rounded-xl border-2 ${s.clickedFile ? 'bg-mintlight border-mint text-emerald-900' : 'bg-slate-50 border-slate-300'}">${s.clickedFile ? '✅' : '1️⃣'} Bấm File</div>
+              <div class="p-2 rounded-xl border-2 ${s.clickedSave ? 'bg-mintlight border-mint text-emerald-900' : 'bg-slate-50 border-slate-300'}">${s.clickedSave ? '✅' : '2️⃣'} Chọn Save</div>
+              <div class="p-2 rounded-xl border-2 ${s.savedDone ? 'bg-mintlight border-mint text-emerald-900' : 'bg-slate-50 border-slate-300'}">${s.savedDone ? '✅' : '3️⃣'} Chọn thư mục &amp; Lưu</div>
+              <div class="p-2 rounded-xl border-2 ${s.closedWindow ? 'bg-mintlight border-mint text-emerald-900' : 'bg-slate-50 border-slate-300'}">${s.closedWindow ? '✅' : '4️⃣'} Bấm nút X đóng</div>
+            </div>
+          </div>
+
+          <!-- Cửa sổ Word mô phỏng lưu tệp -->
+          <div class="word-window relative">
+            <div class="word-titlebar">
+              <span>W &nbsp; ${s.savedDone ? escapeHtml(s.fileName) + '.docx' : 'Document1 - Microsoft Word'}</span>
+              <button type="button" onclick="s4CloseWindow()" title="Đóng phần mềm" class="w-8 h-7 rounded bg-rose-500 hover:bg-rose-600 text-white font-extrabold flex items-center justify-center border border-white/40 cursor-pointer">
+                ✕
+              </button>
+            </div>
+
+            ${s.closedWindow ? `
+              <div class="p-10 text-center bg-slate-200">
+                <div class="text-5xl mb-3">🖥️✨</div>
+                <h3 class="font-display font-extrabold text-2xl text-ink">Cửa sổ Word đã đóng gọn gàng!</h3>
+                <p class="text-sm font-semibold text-slate-600 mt-1">Tệp <b>${escapeHtml(s.fileName || 'Bai1')}.docx</b> đã được lưu an toàn trong <b>${escapeHtml(s.selectedFolder || 'Thư mục')}</b>.</p>
+                <button type="button" onclick="s4Reset()" class="btn-sticker bg-white text-ink px-4 py-2 text-xs mt-4">↺ Mở lại để thực hành thêm</button>
+              </div>
+            ` : `
+              <div class="word-ribbon">
+                <button type="button" onclick="s4ClickFile()" class="btn-sticker px-3 py-1 text-xs ${s.clickedFile ? 'bg-skyplay text-white' : 'bg-sun text-ink'}">
+                  File ▾
+                </button>
+                <span class="px-2 py-1 text-xs font-bold text-slate-400">Home</span>
+                <span class="px-2 py-1 text-xs font-bold text-slate-400">Insert</span>
+                <span class="px-2 py-1 text-xs font-bold text-slate-400">Layout</span>
+                ${s.clickedFile ? `
+                  <button type="button" onclick="s4ClickSave()" class="btn-sticker bg-mint text-white px-3 py-1 text-xs ml-2">
+                    💾 Save / Save As
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="p-5 bg-slate-100 min-h-[200px] flex items-center justify-center">
+                ${s.clickedSave && !s.savedDone ? `
+                  <div class="notebook-card p-5 max-w-md w-full bg-white pop-in">
+                    <h4 class="font-display font-extrabold text-lg text-skyplay border-b-2 border-slate-200 pb-2 mb-3">💾 Hộp thoại Save As</h4>
+                    <div class="space-y-3">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">1. Chọn thư mục lưu bài:</label>
+                        <select onchange="s4SetFolder(this.value)" class="w-full p-2.5 rounded-xl border-2 border-ink font-bold text-sm bg-white">
+                          <option value="">-- Chọn thư mục --</option>
+                          <option value="Thư mục Lớp 4A" ${s.selectedFolder === 'Thư mục Lớp 4A' ? 'selected' : ''}>📁 Thư mục Lớp 4A</option>
+                          <option value="Thư mục của em" ${s.selectedFolder === 'Thư mục của em' ? 'selected' : ''}>📁 Thư mục của em</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">2. Đặt tên tệp (ví dụ: Canhlam hoặc Bai1):</label>
+                        <input type="text" value="${escapeHtml(s.fileName)}" oninput="s4SetFileName(this.value)" placeholder="Nhập tên tệp..." class="w-full p-2.5 rounded-xl border-2 border-ink font-bold text-sm" />
+                      </div>
+                      <div class="flex justify-end pt-1">
+                        <button type="button" onclick="s4ConfirmSave()" class="btn-sticker bg-skyplay text-white px-5 py-2 text-sm">
+                          Lưu tệp (Save)
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ` : s.savedDone ? `
+                  <div class="text-center p-6 bg-mintlight border-2 border-mint rounded-2xl max-w-md">
+                    <div class="text-4xl mb-2">✅</div>
+                    <p class="font-bold text-emerald-900">Đã lưu tệp "${escapeHtml(s.fileName)}.docx" vào ${escapeHtml(s.selectedFolder)}!</p>
+                    <p class="text-sm text-emerald-800 mt-1">Bây giờ em hãy bấm nút <b>✕</b> màu đỏ ở <b>góc trên bên phải</b> cửa sổ để đóng phần mềm nhé!</p>
+                  </div>
+                ` : `
+                  <div class="word-page w-full text-center text-slate-400 font-semibold py-10">
+                    ${s.clickedFile ? 'Tuyệt vời! Bây giờ bấm nút xanh "Save / Save As" trên thanh lệnh nhé ☝️' : 'Bắt đầu bằng cách bấm nút vàng "File ▾" ở góc trên bên trái nhé ☝️'}
+                  </div>
+                `}
+              </div>
+            `}
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <p class="text-sm font-semibold text-slate-600">
+              ${allDone ? '✨ Hoàn tất đủ 4 bước! Bấm kiểm tra để sang Chặng 5 nhận Huy hiệu nhé!' : '⏳ Hãy thực hiện xong việc Lưu tệp và bấm nút X đóng phần mềm.'}
+            </p>
+            <button type="button" onclick="checkStage4()" ${!allDone ? 'disabled' : ''} class="btn-sticker bg-coral text-white px-7 py-3 text-base sm:text-lg w-full sm:w-auto">
+              Kiểm tra kết quả Chặng 4 ✅
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function s4ClickFile() { playSound('click'); state.s4.clickedFile = true; renderApp(); }
+    function s4ClickSave() { playSound('click'); state.s4.clickedSave = true; renderApp(); }
+    function s4SetFolder(v) { state.s4.selectedFolder = v; }
+    function s4SetFileName(v) { state.s4.fileName = v; }
+    function s4ConfirmSave() {
+      const s = state.s4;
+      if (!s.selectedFolder || !s.fileName.trim()) {
+        playSound('boop');
+        showFeedback('retry', 'Thiếu thông tin lưu tệp!', 'Em hãy chọn thư mục và gõ tên tệp (ví dụ: Canhlam hoặc Bai1) trước khi bấm Lưu nhé.');
+        return;
+      }
+      playSound('win');
+      s.savedDone = true;
+      hideFeedback();
+      renderApp();
+    }
+    function s4CloseWindow() {
+      if (!state.s4.savedDone) {
+        playSound('boop');
+        showFeedback('retry', 'Khoan đã! Em chưa lưu tệp!', 'Nếu bấm nút X đóng ngay bây giờ thì sẽ mất bài đấy. Hãy bấm File → Save để lưu trước nhé!');
+        return;
+      }
+      playSound('click');
+      state.s4.closedWindow = true;
+      hideFeedback();
+      renderApp();
+    }
+    function s4Reset() {
+      playSound('click');
+      state.s4 = { clickedFile: false, clickedSave: false, selectedFolder: '', fileName: '', savedDone: false, closedWindow: false, checked: false, errors: {} };
+      renderApp();
+    }
+    function checkStage4() {
+      state.completedStages[4] = true;
+      state.unlockedStage = Math.max(state.unlockedStage, 5);
+      playSound('win');
+      launchConfetti(2400);
+      showFeedback('success', 'Hoàn hảo 100%! Chặng 4 hoàn thành!', 'Em đã biết cách lưu tệp vào thư mục đúng chuẩn và đóng phần mềm an toàn. Chặng cuối cùng — Trao Huy Hiệu đã mở!');
+      renderApp();
+    }
+
+    // ---------------------------------------------------------
+    // CHẶNG 5: VẬN DỤNG TỔNG HỢP & TRAO HUY HIỆU
+    // ---------------------------------------------------------
+    function renderStage5() {
+      const s = state.s5;
+      const allDone = s.q1 && s.q2 && s.q3 && s.creativeText.trim().length >= 15 && s.creativeFileName.trim().length >= 2;
+
+      if (s.certificateReady) {
+        const displayName = s.studentName.trim() || 'Học sinh Lớp 4 Xuất sắc';
+        return `
+          <div class="space-y-6 pop-in">
+            <div id="certificate-print-area" class="notebook-card p-6 sm:p-10 bg-cream text-center border-4 border-ink relative overflow-hidden">
+              <div class="text-5xl sm:text-6xl mb-3">🏆🌟🎉</div>
+              <span class="badge-pill bg-mint text-white px-4 py-1 text-xs sm:text-sm font-extrabold uppercase tracking-wider">Chứng nhận hoàn thành 100%</span>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-ink mt-4">Xưởng Chữ Diệu Kỳ</h2>
+              <p class="text-sm sm:text-base font-semibold text-slate-600 mt-1">Môn Tin học 4 — Bài 10: Soạn thảo &amp; Định dạng văn bản</p>
+
+              <div class="my-6 py-4 border-y-[3px] border-dashed border-amber-400">
+                <p class="text-sm font-bold text-slate-500 uppercase">Chúc mừng em</p>
+                <p class="font-display font-extrabold text-3xl sm:text-4xl text-skyplay mt-1">${escapeHtml(displayName)}</p>
+                <p class="text-sm sm:text-base font-medium text-slate-700 mt-2 max-w-xl mx-auto">
+                  Đã chinh phục xuất sắc <b>5/5 chặng</b> với tỷ lệ chính xác <b>100%</b>, nắm vững cách sử dụng Microsoft Word, phím Delete/Backspace, soạn thảo tiếng Việt và lưu tệp an toàn!
+                </p>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-2 text-xs font-extrabold">
+                <span class="badge-pill bg-white px-3 py-1">✅ Chặng 1</span>
+                <span class="badge-pill bg-white px-3 py-1">✅ Chặng 2</span>
+                <span class="badge-pill bg-white px-3 py-1">✅ Chặng 3</span>
+                <span class="badge-pill bg-white px-3 py-1">✅ Chặng 4</span>
+                <span class="badge-pill bg-white px-3 py-1">✅ Chặng 5</span>
+              </div>
+            </div>
+
+            <div class="notebook-card p-5 bg-white no-print flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="w-full sm:w-auto flex-1">
+                <label class="block text-xs font-bold text-slate-600 mb-1">✏️ Đổi tên in trên Giấy chứng nhận:</label>
+                <input type="text" value="${escapeHtml(s.studentName)}" oninput="s5SetName(this.value)" placeholder="Nhập họ và tên của em..." class="w-full p-2.5 rounded-xl border-2 border-ink font-bold text-sm" />
+              </div>
+              <div class="flex gap-2 w-full sm:w-auto">
+                <button type="button" onclick="window.print()" class="btn-sticker bg-skyplay text-white px-5 py-2.5 text-sm flex-1 sm:flex-none">🖨️ In chứng nhận</button>
+                <button type="button" onclick="launchConfetti(3000); playSound('win')" class="btn-sticker bg-sun text-ink px-4 py-2.5 text-sm">🎊 Tung pháo giấy</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div class="notebook-card p-5 sm:p-6 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="badge-pill bg-sunlight text-amber-800 px-3 py-1 text-xs font-extrabold">CHẶNG 5 / 5 (CUỐI CÙNG)</span>
+              <span class="text-xs font-bold text-slate-500">🏆 Đúng 100% để nhận Huy hiệu</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">🏆 Thử thách Vận dụng Tổng hợp</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">Chinh phục 3 câu hỏi tình huống nhanh và viết một đoạn văn ngắn thật đáng yêu để nhận Giấy chứng nhận nhé!</p>
+          </div>
+
+          <div class="notebook-card p-5 sm:p-6 space-y-5">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-ink mb-2">Câu 5.1: Khi muốn viết một bài văn dài hoặc một bức thư gửi bạn, em nên chọn phần mềm nào?</h3>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="s5Pick('q1', 'A')" class="option-card p-3 text-left font-semibold ${s.q1 === 'A' ? 'selected' : ''}">A. Phần mềm soạn thảo văn bản Word</button>
+                <button type="button" onclick="s5Pick('q1', 'B')" class="option-card p-3 text-left font-semibold ${s.q1 === 'B' ? 'selected' : ''}">B. Trình duyệt xem video</button>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-ink mb-2">Câu 5.2: Em gõ nhầm chữ "mèoo" với con trỏ đang đứng ngay sau chữ "o" cuối cùng. Em nhấn phím nào để xóa chữ "o" thừa?</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="s5Pick('q2', 'Backspace')" class="option-card p-3 font-bold ${s.q2 === 'Backspace' ? 'selected' : ''}">Backspace</button>
+                <button type="button" onclick="s5Pick('q2', 'Delete')" class="option-card p-3 font-bold ${s.q2 === 'Delete' ? 'selected' : ''}">Delete</button>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-ink mb-2">Câu 5.3: Sau khi đã lưu tệp xong, em bấm vào đâu để thoát khỏi Word?</h3>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="s5Pick('q3', 'A')" class="option-card p-3 text-left font-semibold ${s.q3 === 'A' ? 'selected' : ''}">A. Nút [X] ở góc trên bên phải cửa sổ</button>
+                <button type="button" onclick="s5Pick('q3', 'B')" class="option-card p-3 text-left font-semibold ${s.q3 === 'B' ? 'selected' : ''}">B. Phím Delete trên bàn phím</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="notebook-card p-5 sm:p-6 bg-cream">
+            <h3 class="font-display font-extrabold text-xl text-ink mb-1">📝 Nhiệm vụ sáng tạo (Vận dụng SGK):</h3>
+            <p class="text-sm text-slate-700 mb-3">Viết một đoạn văn ngắn miêu tả <b>một người, một loài cây hoặc con vật mà em yêu thích</b> (ít nhất 15 ký tự) và đặt tên tệp lưu trữ.</p>
+            <textarea rows="4" oninput="s5SetCreative(this.value)" placeholder="Ví dụ: Em rất yêu chú mèo mướp nhà em. Chú có bộ lông mượt mà và thích sưởi nắng..." class="w-full p-4 rounded-2xl border-[2.5px] border-ink bg-white font-body text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-skyplay">${escapeHtml(s.creativeText)}</textarea>
+            <div class="grid sm:grid-cols-2 gap-3 mt-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tên tệp lưu bài (không dấu, ngắn gọn):</label>
+                <input type="text" value="${escapeHtml(s.creativeFileName)}" oninput="s5SetFileName(this.value)" placeholder="Ví dụ: ChuMeoNhaEm" class="w-full p-2.5 rounded-xl border-2 border-ink bg-white font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên em (để ghi lên Huy hiệu):</label>
+                <input type="text" value="${escapeHtml(s.studentName)}" oninput="s5SetName(this.value)" placeholder="Nhập tên của em..." class="w-full p-2.5 rounded-xl border-2 border-ink bg-white font-bold text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <p class="text-sm font-semibold text-slate-600">
+              ${allDone ? '🎉 Sẵn sàng rồi! Bấm để hoàn thành và nhận Huy hiệu ngay!' : '⏳ Hãy trả lời đủ 3 câu, viết đoạn văn và đặt tên tệp nhé.'}
+            </p>
+            <button type="button" onclick="checkStage5()" ${!allDone ? 'disabled' : ''} class="btn-sticker bg-mint text-white px-7 py-3 text-base sm:text-lg w-full sm:w-auto">
+              Nhận Huy hiệu Xuất sắc 100% 🏆
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function s5Pick(k, v) { playSound('click'); state.s5[k] = v; renderApp(); }
+    function s5SetCreative(v) { state.s5.creativeText = v; updateS5Button(); }
+    function s5SetFileName(v) { state.s5.creativeFileName = v; updateS5Button(); }
+    function s5SetName(v) { state.s5.studentName = v; if (state.s5.certificateReady) renderApp(); }
+    function updateS5Button() {
+      const s = state.s5;
+      const allDone = s.q1 && s.q2 && s.q3 && s.creativeText.trim().length >= 15 && s.creativeFileName.trim().length >= 2;
+      const btn = document.querySelector('#stage-container button[onclick="checkStage5()"]');
+      if (btn) btn.disabled = !allDone;
+    }
+    function checkStage5() {
+      const s = state.s5;
+      const tips = [];
+      if (s.q1 !== 'A') tips.push('Câu 5.1: Viết bài văn dài nên chọn phần mềm soạn thảo văn bản Word (A).');
+      if (s.q2 !== 'Backspace') tips.push('Câu 5.2: Chữ "o" thừa nằm bên trái con trỏ nên nhấn Backspace.');
+      if (s.q3 !== 'A') tips.push('Câu 5.3: Để thoát khỏi Word, em bấm nút [X] góc trên bên phải cửa sổ (A).');
+
+      if (tips.length === 0) {
+        state.completedStages[5] = true;
+        s.certificateReady = true;
+        playSound('win');
+        launchConfetti(4000);
+        hideFeedback();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        playSound('boop');
+        showFeedback('retry', 'Kiểm tra lại chút xíu nhé!', 'Em xem gợi ý nhỏ bên dưới rồi sửa lại để nhận Huy hiệu 100% nào:', tips);
+      }
+    }
+
+    // Escape HTML an toàn
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // 6. KHỞI ĐỘNG ỨNG DỤNG
+    // =========================================================
+    function renderApp() {
+      renderStepper();
+      const container = document.getElementById('stage-container');
+      if (state.currentStage === 1) container.innerHTML = renderStage1();
+      else if (state.currentStage === 2) container.innerHTML = renderStage2();
+      else if (state.currentStage === 3) container.innerHTML = renderStage3();
+      else if (state.currentStage === 4) container.innerHTML = renderStage4();
+      else if (state.currentStage === 5) container.innerHTML = renderStage5();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-teacher-guide').addEventListener('click', openGuideModal);
+      document.getElementById('btn-close-guide').addEventListener('click', closeGuideModal);
+      document.getElementById('btn-close-guide-bottom').addEventListener('click', closeGuideModal);
+      document.getElementById('guide-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'guide-modal') closeGuideModal();
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = soundEnabled ? 'Âm thanh' : 'Đã tắt';
+        if (soundEnabled) playSound('click');
+      });
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
